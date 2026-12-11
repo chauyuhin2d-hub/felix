@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FluxLab — HKDSE Electromagnetism Game</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header / HUD -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">B·I·L</div>
+        <div>
+          <h1>FluxLab: HKDSE Electromagnetism</h1>
+          <p class="subtitle">Interactive Physics Puzzles &amp; Lab Simulations</p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="stat-label">Score</span>
+          <span id="hud-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Stars</span>
+          <span id="hud-stars" class="stat-value">0 / 15</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Streak</span>
+          <span id="hud-streak" class="stat-value">0</span>
+        </div>
+        <button id="btn-cheatsheet" class="btn btn-secondary" type="button">
+          HKDSE Formula &amp; Rules
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main-layout">
+      <!-- Left Sidebar: Level & Mode Navigation -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <h2>Campaign Missions</h2>
+          <nav id="level-nav" class="level-nav"></nav>
+        </div>
+
+        <div class="sidebar-section">
+          <h2>Practice &amp; Mastery</h2>
+          <button class="nav-btn" data-mode="sprint" id="btn-sprint" type="button">
+            <span class="nav-tag boss">EXAM</span>
+            <span class="nav-title">HKDSE Trap Sprint</span>
+            <span class="nav-meta">Timed conceptual drills</span>
+          </button>
+          <button class="nav-btn" data-mode="sandbox" id="btn-sandbox" type="button">
+            <span class="nav-tag lab">LAB</span>
+            <span class="nav-title">Free E&amp;M Sandbox</span>
+            <span class="nav-meta">F = BIL &amp; DC Motor Lab</span>
+          </button>
+        </div>
+
+        <div class="sidebar-section legend-box">
+          <h3>HKDSE Field Notation</h3>
+          <div class="legend-row">
+            <span class="symbol-badge">×</span>
+            <span>Magnetic field <strong>into</strong> page</span>
+          </div>
+          <div class="legend-row">
+            <span class="symbol-badge">•</span>
+            <span>Magnetic field <strong>out of</strong> page</span>
+          </div>
+          <div class="legend-row">
+            <span class="color-dot dot-b"></span>
+            <span><strong>B</strong> Magnetic Field (N → S)</span>
+          </div>
+          <div class="legend-row">
+            <span class="color-dot dot-i"></span>
+            <span><strong>I</strong> Conventional Current (+ → −)</span>
+          </div>
+          <div class="legend-row">
+            <span class="color-dot dot-f"></span>
+            <span><strong>F</strong> Magnetic Force</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Workspace: Canvas + Controls + Feedback -->
+      <section class="stage-area">
+        <div class="stage-header">
+          <div>
+            <span id="stage-badge" class="stage-badge">Mission 1</span>
+            <h2 id="stage-title">Loading...</h2>
+          </div>
+          <div id="stage-stars" class="stage-stars" aria-label="Level stars">☆☆☆</div>
+        </div>
+
+        <p id="stage-prompt" class="stage-prompt"></p>
+
+        <div class="canvas-wrapper">
+          <canvas id="sim-canvas" width="840" height="460"></canvas>
+          <div id="canvas-overlay" class="canvas-overlay hidden"></div>
+        </div>
+
+        <!-- Dynamic Interactive Controls -->
+        <div id="controls-panel" class="controls-panel"></div>
+
+        <!-- Feedback & DSE Exam Tip Banner -->
+        <div id="feedback-box" class="feedback-box hidden">
+          <div class="feedback-header">
+            <span id="feedback-status" class="feedback-status"></span>
+            <button id="btn-next-stage" class="btn btn-primary hidden" type="button">Next Challenge →</button>
+          </div>
+          <p id="feedback-text" class="feedback-text"></p>
+          <div id="exam-tip" class="exam-tip hidden">
+            <strong>HKDSE Exam Tip:</strong> <span id="exam-tip-text"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- HKDSE Formula & Rules Modal -->
+  <div id="cheatsheet-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">HKDSE Physics: Electromagnetism Quick Reference</h2>
+        <button id="btn-close-modal" class="btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="ref-grid">
+          <div class="ref-card">
+            <h3>1. Right-Hand Grip Rule</h3>
+            <ul>
+              <li><strong>Straight wire:</strong> Thumb points along conventional current <code>I</code>; curled fingers show magnetic field lines <code>B</code>.</li>
+              <li><strong>Solenoid:</strong> Fingers curl along current <code>I</code> in coils; thumb points to the <strong>North (N)</strong> pole.</li>
+              <li>Magnitude around straight wire: <code>B = μ₀I / (2πr)</code></li>
+              <li>Solenoid field increases with current <code>I</code>, turns per unit length <code>n</code>, and soft-iron core.</li>
+            </ul>
+          </div>
+
+          <div class="ref-card">
+            <h3>2. Fleming's Left-Hand Rule</h3>
+            <p>Hold thumb, first finger, and second finger mutually perpendicular:</p>
+            <ul>
+              <li><strong>Thu<span class="hl-f">M</span>b → Motion / Force (<span class="hl-f">F</span>)</strong></li>
+              <li><strong><span class="hl-b">F</span>irst finger → Magnetic Field (<span class="hl-b">B</span>, N to S)</strong></li>
+              <li><strong>Se<span class="hl-i">C</span>ond finger → Conventional Current (<span class="hl-i">I</span>, + to −)</strong></li>
+            </ul>
+            <p class="warn-note">Trap: If electrons move right, conventional current <code>I</code> points <strong>left</strong>!</p>
+          </div>
+
+          <div class="ref-card">
+            <h3>3. Force on a Wire &amp; Parallel Wires</h3>
+            <div class="formula-box">F = B I L sin θ</div>
+            <ul>
+              <li><code>θ</code> is the angle between current <code>I</code> and field <code>B</code>.</li>
+              <li>Maximum force when <code>θ = 90°</code> (<code>F = BIL</code>).</li>
+              <li><strong>Zero force</strong> when <code>θ = 0°</code> or <code>180°</code> (parallel to field).</li>
+              <li><strong>Parallel wires:</strong> Same direction currents <strong>attract</strong>; opposite direction currents <strong>repel</strong>. Forces are equal &amp; opposite (Newton's 3rd Law).</li>
+            </ul>
+          </div>
+
+          <div class="ref-card">
+            <h3>4. Simple DC Motor</h3>
+            <ul>
+              <li>Opposite sides of the coil experience opposite forces forming a turning couple.</li>
+              <li><strong>Split-ring commutator:</strong> Reverses current direction in the coil every half-turn (when coil passes vertical) so torque stays in the <strong>same rotational direction</strong>.</li>
+              <li><strong>Carbon brushes:</strong> Maintain sliding electrical contact with the rotating commutator.</li>
+              <li>Speed / torque increases with stronger <code>B</code>, larger <code>I</code>, more turns <code>N</code>, larger area <code>A</code>, or soft-iron core.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="src/physics.js"></script>
+  <script defer src="src/missions/mission1.js"></script>
+  <script defer src="src/missions/mission2.js"></script>
+  <script defer src="src/missions/mission3.js"></script>
+  <script defer src="src/missions/mission4.js"></script>
+  <script defer src="src/missions/mission5.js"></script>
+  <script defer src="src/missions/sprint.js"></script>
+  <script defer src="src/missions/sandbox.js"></script>
+  <script defer src="src/main.js"></script>
+</body>
+</html>
